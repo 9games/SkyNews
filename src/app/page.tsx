@@ -5,6 +5,7 @@ import { UrlManager } from '@/components/dashboard/url-manager';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { BotMessageSquare } from 'lucide-react';
+import { AutoPoster } from '@/components/dashboard/auto-poster';
 
 export default function Home() {
   return (
@@ -17,6 +18,7 @@ export default function Home() {
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
             <div className="lg:col-span-4 space-y-6">
               <PostComposer />
+              <AutoPoster />
             </div>
             <div className="lg:col-span-3 space-y-6">
               <UrlManager />

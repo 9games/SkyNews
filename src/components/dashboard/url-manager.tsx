@@ -2,10 +2,14 @@
 'use client';
 
 import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Rss, PlusCircle, Trash2 } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
+
 
 interface UrlSource {
   id: number;
@@ -13,22 +17,42 @@ interface UrlSource {
 }
 
 export function UrlManager() {
+  const { toast } = useToast();
   const [urls, setUrls] = useState<UrlSource[]>([
     { id: 1, url: 'https://www.theverge.com/rss/index.xml' },
     { id: 2, url: 'https://techcrunch.com/feed/' },
   ]);
   const [newUrl, setNewUrl] = useState('');
+  const [isAutoPostEnabled, setIsAutoPostEnabled] = useState(true);
+
 
   const handleAddUrl = (e: React.FormEvent) => {
     e.preventDefault();
     if (newUrl.trim() !== '') {
-      setUrls([...urls, { id: Date.now(), url: newUrl.trim() }]);
-      setNewUrl('');
+        try {
+            new URL(newUrl.trim());
+            setUrls([...urls, { id: Date.now(), url: newUrl.trim() }]);
+            setNewUrl('');
+            toast({
+                title: 'Source Added',
+                description: 'The new news source has been added successfully.',
+            });
+        } catch (_) {
+            toast({
+                variant: 'destructive',
+                title: 'Invalid URL',
+                description: 'Please enter a valid RSS feed URL.',
+            });
+        }
     }
   };
 
   const handleDeleteUrl = (id: number) => {
     setUrls(urls.filter((url) => url.id !== id));
+     toast({
+      title: 'Source Removed',
+      description: 'The news source has been removed.',
+    });
   };
 
   return (
@@ -37,7 +61,7 @@ export function UrlManager() {
         <div className="flex items-start justify-between">
           <div>
             <CardTitle>News Sources</CardTitle>
-            <CardDescription>Add or remove news website URLs.</CardDescription>
+            <CardDescription>Manage your RSS feeds for auto-posting.</CardDescription>
           </div>
           <Rss className="h-6 w-6 text-muted-foreground" />
         </div>
@@ -64,6 +88,16 @@ export function UrlManager() {
           ))}
         </div>
       </CardContent>
+      <CardFooter className="flex items-center justify-between">
+          <Label htmlFor="auto-post-switch" className="flex items-center gap-2 cursor-pointer">
+              Automatic Posting
+          </Label>
+          <Switch
+            id="auto-post-switch"
+            checked={isAutoPostEnabled}
+            onCheckedChange={setIsAutoPostEnabled}
+          />
+      </CardFooter>
     </Card>
   );
 }

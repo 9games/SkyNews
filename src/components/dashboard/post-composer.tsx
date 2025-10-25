@@ -97,7 +97,7 @@ export function PostComposer() {
   }
 
   return (
-    <Card className="h-full">
+    <Card>
       <CardHeader>
         <CardTitle>Post Composer</CardTitle>
         <CardDescription>Generate and preview your Bluesky posts.</CardDescription>
@@ -215,7 +215,7 @@ export function PostComposer() {
                   <div className="mt-4">
                     <Label>Generated Hashtags</Label>
                     <div className="mt-2 rounded-lg border p-4 flex flex-wrap gap-2">
-                       {generatedHashtags.split(',').map((tag, i) => tag.trim() && <Badge key={i} variant="secondary">{tag.trim()}</Badge>)}
+                       {generatedHashtags.split(',').map((tag, i) => tag.trim() && <Badge key={i} variant="secondary">{`#${tag.trim()}`}</Badge>)}
                     </div>
                   </div>
                 )}
