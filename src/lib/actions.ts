@@ -36,8 +36,16 @@ export async function handleGenerateHashtags(
 
 // In a real app, these URLs would be stored in and fetched from a database.
 const mockFeedUrls = [
+    'http://rss.cnn.com/rss/cnn_world.rss',
+    'https://feeds.foxnews.com/foxnews/world',
+    'https://www.espn.com/espn/rss/news',
+    'https://sports.yahoo.com/rss/',
     'https://www.theverge.com/rss/index.xml',
     'https://techcrunch.com/feed/',
+    'https://www.wired.com/feed/rss',
+    'https://www.hollywoodreporter.com/feed/',
+    'https://www.eonline.com/rss',
+    'https://people.com/feed/'
 ];
 
 async function getOpengraphCard(url: string) {
