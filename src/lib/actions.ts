@@ -4,6 +4,7 @@ import { BskyAgent, RichText } from '@atproto/api';
 import { composeBlueskyPost, ComposeBlueskyPostInput } from '@/ai/flows/compose-bluesky-post';
 import { generateHashtags, GenerateHashtagsInput } from '@/ai/flows/generate-hashtags';
 import Parser from 'rss-parser';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 // This is a placeholder for already posted articles.
 // In a real application, you would store this in a database.
@@ -48,18 +49,29 @@ const mockFeedUrls = [
     'https://people.com/feed/'
 ];
 
-async function getOpengraphCard(url: string) {
-    // This is a basic simulation. A real implementation would fetch the URL
-    // on the server, parse the HTML for OG tags, and might cache the result.
+async function getOpengraphCard(agent: BskyAgent, url: string) {
     try {
-        // In a real app, we'd fetch the URL and extract the real OG data.
-        // For now, we simulate finding some data.
         const urlObject = new URL(url);
+        
+        // In a real app, we'd fetch the URL, extract the real OG image,
+        // and upload it. For now, we select a random placeholder.
+        const imageIndex = Math.floor(Math.random() * PlaceHolderImages.length);
+        const placeholder = PlaceHolderImages[imageIndex] || PlaceHolderImages[0];
+
+        // Fetch the image data
+        const imageResponse = await fetch(placeholder.imageUrl);
+        const imageBuffer = await imageResponse.arrayBuffer();
+        
+        // Upload the image to Bluesky to get a blob reference
+        const uploadedThumb = await agent.uploadBlob(new Uint8Array(imageBuffer), {
+            encoding: imageResponse.headers.get('content-type') || 'image/jpeg',
+        });
+
         return {
             uri: url,
             title: `Example Article Title From ${urlObject.hostname}`,
             description: 'This is a sample description for the article fetched from the provided URL.',
-            // thumb: 'URL_TO_OG_IMAGE' // In a real scenario, you'd upload the image to Bluesky first
+            thumb: uploadedThumb.data.blob,
         };
     } catch (e) {
         console.error('Error creating opengraph card', e);
@@ -125,7 +137,7 @@ export async function postLatestArticles(): Promise<{ postedCount?: number; erro
           const richText = new RichText({ text: postResult.postText! });
           await richText.detectFacets(agent);
 
-          const externalCard = await getOpengraphCard(latestArticle.link);
+          const externalCard = await getOpengraphCard(agent, latestArticle.link);
           
           await agent.post({
               text: richText.text,
