@@ -22,6 +22,7 @@ import { Badge } from '../ui/badge';
 const composePostSchema = z.object({
   articleUrl: z.string().url({ message: 'Please enter a valid URL.' }),
   articleTitle: z.string().min(1, { message: 'Title is required.' }),
+  articleDescription: z.string().optional(),
   articleTags: z.string().min(1, { message: 'Tags are required.' }),
 });
 
@@ -46,6 +47,7 @@ export function PostComposer() {
     defaultValues: {
       articleUrl: '',
       articleTitle: '',
+      articleDescription: '',
       articleTags: '',
     },
   });
@@ -141,6 +143,19 @@ export function PostComposer() {
                     />
                     <FormField
                       control={composeForm.control}
+                      name="articleDescription"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Article Description (Optional)</FormLabel>
+                          <FormControl>
+                            <Textarea placeholder="A brief summary of the article..." {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={composeForm.control}
                       name="articleTags"
                       render={({ field }) => (
                         <FormItem>
@@ -167,7 +182,7 @@ export function PostComposer() {
                 <Label>Preview</Label>
                 <div className="mt-2 rounded-lg border min-h-[250px] flex flex-col justify-between p-4">
                   {isComposing && <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}
-                  {!isComposing && composedPost !== null && <PostPreview text={composedPost} url={composeForm.getValues('articleUrl')} />}
+                  {!isComposing && composedPost !== null && <PostPreview text={composedPost} url={composeForm.getValues('articleUrl')} title={composeForm.getValues('articleTitle')} description={composeForm.getValues('articleDescription')} />}
                   {!isComposing && composedPost === null && (
                     <div className="flex flex-col items-center justify-center text-center h-full text-muted-foreground">
                       <Bot size={48} className="mb-4" />
