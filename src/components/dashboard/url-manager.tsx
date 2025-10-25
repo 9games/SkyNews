@@ -19,8 +19,16 @@ interface UrlSource {
 export function UrlManager() {
   const { toast } = useToast();
   const [urls, setUrls] = useState<UrlSource[]>([
-    { id: 1, url: 'https://www.theverge.com/rss/index.xml' },
-    { id: 2, url: 'https://techcrunch.com/feed/' },
+    { id: 1, url: 'http://rss.cnn.com/rss/cnn_world.rss' },
+    { id: 2, url: 'https://feeds.foxnews.com/foxnews/world' },
+    { id: 3, url: 'https://www.espn.com/espn/rss/news' },
+    { id: 4, url: 'https://sports.yahoo.com/rss/' },
+    { id: 5, url: 'https://www.theverge.com/rss/index.xml' },
+    { id: 6, url: 'https://techcrunch.com/feed/' },
+    { id: 7, url: 'https://www.wired.com/feed/rss' },
+    { id: 8, url: 'https://www.hollywoodreporter.com/feed/' },
+    { id: 9, url: 'https://www.eonline.com/rss' },
+    { id: 10, url: 'https://people.com/feed/' }
   ]);
   const [newUrl, setNewUrl] = useState('');
   const [isAutoPostEnabled, setIsAutoPostEnabled] = useState(true);
