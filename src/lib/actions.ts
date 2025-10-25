@@ -1,6 +1,6 @@
-
 'use server';
 
+import { BskyAgent, RichText } from '@atproto/api';
 import { composeBlueskyPost, ComposeBlueskyPostInput } from '@/ai/flows/compose-bluesky-post';
 import { generateHashtags, GenerateHashtagsInput } from '@/ai/flows/generate-hashtags';
 import Parser from 'rss-parser';
@@ -40,8 +40,47 @@ const mockFeedUrls = [
     'https://techcrunch.com/feed/',
 ];
 
+async function getOpengraphCard(url: string) {
+    // This is a basic simulation. A real implementation would fetch the URL
+    // on the server, parse the HTML for OG tags, and might cache the result.
+    try {
+        // In a real app, we'd fetch the URL and extract the real OG data.
+        // For now, we simulate finding some data.
+        const urlObject = new URL(url);
+        return {
+            uri: url,
+            title: `Example Article Title From ${urlObject.hostname}`,
+            description: 'This is a sample description for the article fetched from the provided URL.',
+            // thumb: 'URL_TO_OG_IMAGE' // In a real scenario, you'd upload the image to Bluesky first
+        };
+    } catch (e) {
+        console.error('Error creating opengraph card', e);
+        return undefined;
+    }
+}
+
+
 export async function postLatestArticles(): Promise<{ postedCount?: number; error?: string }> {
   console.log("Fetching latest articles from all sources...");
+
+  if (!process.env.BLUESKY_IDENTIFIER || !process.env.BLUESKY_APP_PASSWORD) {
+      const errorMessage = "Bluesky credentials are not set in environment variables.";
+      console.error(errorMessage);
+      return { error: errorMessage };
+  }
+
+  const agent = new BskyAgent({ service: 'https://bsky.social' });
+  try {
+      await agent.login({
+          identifier: process.env.BLUESKY_IDENTIFIER,
+          password: process.env.BLUESKY_APP_PASSWORD,
+      });
+  } catch (e: any) {
+      const errorMessage = `Failed to login to Bluesky: ${e.message}`;
+      console.error(errorMessage);
+      return { error: errorMessage };
+  }
+
   const parser = new Parser();
   let totalPostedCount = 0;
 
@@ -54,37 +93,44 @@ export async function postLatestArticles(): Promise<{ postedCount?: number; erro
         if (latestArticle && latestArticle.link && !postedArticleUrls.has(latestArticle.link)) {
           console.log(`Found new article: ${latestArticle.title}`);
 
-          const hashtagResult = await generateHashtags({ articleContent: latestArticle.contentSnippet || latestArticle.title! });
-          if (hashtagResult.error) {
-            console.error(`Failed to generate hashtags for ${latestArticle.title}: ${hashtagResult.error}`);
-            continue; // Skip this article
+          const content = latestArticle.contentSnippet || latestArticle.title!;
+          const hashtagResult = await generateHashtags({ articleContent: content });
+          
+          let tagsForPost = '';
+          if (!hashtagResult.error && hashtagResult.hashtags) {
+              tagsForPost = hashtagResult.hashtags;
+          } else {
+              console.warn(`Could not generate hashtags for ${latestArticle.title}. Proceeding without them.`);
           }
 
           const postResult = await composeBlueskyPost({
             articleTitle: latestArticle.title!,
-            articleTags: hashtagResult.hashtags!,
-            articleUrl: latestArticle.link!,
+            articleTags: tagsForPost,
+            articleUrl: latestArticle.link,
           });
 
           if (postResult.error) {
              console.error(`Failed to compose post for ${latestArticle.title}: ${postResult.error}`);
              continue; // Skip this article
           }
+          
+          const richText = new RichText({ text: postResult.postText! });
+          await richText.detectFacets(agent);
 
-          // --- DUMMY BLUESKY POSTING ---
-          // In a real app, you would use the Bluesky API (AT Protocol) to post.
-          console.log('--- Posting to Bluesky (Simulation) ---');
-          console.log('Post Content:', postResult.postText);
-          console.log('Article URL (for card):', latestArticle.link);
-          console.log('------------------------------------');
-          // --- END SIMULATION ---
+          const externalCard = await getOpengraphCard(latestArticle.link);
+          
+          await agent.post({
+              text: richText.text,
+              facets: richText.facets,
+              embed: externalCard ? { $type: 'app.bsky.embed.external', external: externalCard } : undefined,
+          });
 
+          console.log(`Successfully posted "${latestArticle.title}" to Bluesky.`);
           postedArticleUrls.add(latestArticle.link);
           totalPostedCount++;
         }
       } catch (feedError) {
           console.error(`Error processing feed ${feedUrl}:`, feedError);
-          // Continue to the next feed even if one fails
       }
     }
 
@@ -96,7 +142,7 @@ export async function postLatestArticles(): Promise<{ postedCount?: number; erro
 
   } catch (error) {
     console.error("An unexpected error occurred in postLatestArticles:", error);
-    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred while fetching articles.';
+    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred while posting articles.';
     return { error: errorMessage };
   }
 }
