@@ -37,7 +37,6 @@ export async function handleGenerateHashtags(
   }
 }
 
-// In a real app, these URLs would be stored in and fetched from a database.
 const mockFeedUrls = [
     'http://rss.cnn.com/rss/cnn_world.rss',
     'https://feeds.foxnews.com/foxnews/world',
@@ -98,14 +97,12 @@ async function getOpengraphCard(agent: BskyAgent, url: string, title: string, de
           imageToUploadUrl = placeholder.imageUrl;
         }
 
-        // Fetch the image data
         const imageResponse = await fetch(imageToUploadUrl);
         if (!imageResponse.ok || !imageResponse.body) {
             throw new Error(`Failed to download image from ${imageToUploadUrl}`);
         }
         const imageBuffer = await imageResponse.arrayBuffer();
         
-        // Upload the image to Bluesky to get a blob reference
         const uploadedThumb = await agent.uploadBlob(new Uint8Array(imageBuffer), {
             encoding: imageResponse.headers.get('content-type') || 'image/jpeg',
         });
@@ -123,8 +120,8 @@ async function getOpengraphCard(agent: BskyAgent, url: string, title: string, de
 }
 
 
-export async function postLatestArticles(): Promise<{ postedCount?: number; error?: string }> {
-  console.log("Fetching latest articles from all sources...");
+export async function postNewArticles(): Promise<{ postedCount?: number; error?: string }> {
+  console.log("Checking for new articles to post...");
 
   if (!process.env.BLUESKY_IDENTIFIER || !process.env.BLUESKY_APP_PASSWORD) {
       const errorMessage = "Bluesky credentials are not set in environment variables.";
@@ -198,14 +195,20 @@ export async function postLatestArticles(): Promise<{ postedCount?: number; erro
     }
 
     if (totalPostedCount === 0) {
+        console.log("No new articles to post.");
         return { postedCount: 0 };
     }
 
     return { postedCount: totalPostedCount };
 
   } catch (error) {
-    console.error("An unexpected error occurred in postLatestArticles:", error);
+    console.error("An unexpected error occurred in postNewArticles:", error);
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred while posting articles.';
     return { error: errorMessage };
   }
+}
+
+export async function postLatestArticles(): Promise<{ postedCount?: number; error?: string }> {
+    console.log("Manual trigger for posting articles.");
+    return await postNewArticles();
 }
