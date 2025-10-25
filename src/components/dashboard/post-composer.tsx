@@ -112,7 +112,7 @@ export function PostComposer() {
           </TabsList>
           <TabsContent value="compose">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-              <div>
+              <div className="space-y-4">
                 <Form {...composeForm}>
                   <form onSubmit={composeForm.handleSubmit(onComposeSubmit)} className="space-y-4">
                     <FormField
@@ -178,9 +178,9 @@ export function PostComposer() {
                   </form>
                 </Form>
               </div>
-              <div>
+              <div className="space-y-2">
                 <Label>Preview</Label>
-                <div className="mt-2 rounded-lg border min-h-[250px] flex flex-col justify-between p-4">
+                <div className="rounded-lg border min-h-[250px] flex flex-col justify-between p-4">
                   {isComposing && <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}
                   {!isComposing && composedPost !== null && <PostPreview text={composedPost} url={composeForm.getValues('articleUrl')} title={composeForm.getValues('articleTitle')} description={composeForm.getValues('articleDescription')} />}
                   {!isComposing && composedPost === null && (

@@ -95,7 +95,7 @@ export function UrlManager() {
             <PlusCircle className="h-4 w-4" />
           </Button>
         </form>
-        <div className="mt-4 space-y-2 h-64 overflow-y-auto">
+        <div className="mt-4 space-y-2 h-48 md:h-64 overflow-y-auto">
           {urls.map((source) => (
             <div key={source.id} className="flex items-center justify-between gap-2 rounded-md border bg-background p-2">
               <p className="truncate text-sm text-muted-foreground">{source.url}</p>
