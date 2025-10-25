@@ -34,13 +34,13 @@ const composeBlueskyPostPrompt = ai.definePrompt({
   name: 'composeBlueskyPostPrompt',
   input: {schema: ComposeBlueskyPostInputSchema},
   output: {schema: ComposeBlueskyPostOutputSchema},
-  prompt: `Compose a compelling Bluesky post from the following news article information. Include the title, convert the tags to hashtags, and ensure the post is engaging for readers.
+  prompt: `Compose a Bluesky post from the following news article information. The post text should consist of the article title, followed by hashtags generated from the article tags.
 
 Title: {{{articleTitle}}}
 Tags: {{{articleTags}}}
 URL: {{{articleUrl}}}
 
-Compose the post text with the title followed by the hashtags, and a short call to action to read the article.`,
+Compose the post text with the title followed by the hashtags. Do not add any other text.`,
 });
 
 const composeBlueskyPostFlow = ai.defineFlow(
