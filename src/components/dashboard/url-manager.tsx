@@ -19,26 +19,35 @@ interface UrlSource {
 export function UrlManager() {
   const { toast } = useToast();
   const [urls, setUrls] = useState<UrlSource[]>([
+    // World & Politics
     { id: 1, url: 'http://rss.cnn.com/rss/cnn_world.rss' },
-    { id: 2, url: 'https://feeds.foxnews.com/foxnews/world' },
-    { id: 3, url: 'https://www.espn.com/espn/rss/news' },
-    { id: 4, url: 'https://sports.yahoo.com/rss/' },
-    { id: 5, url: 'https://www.theverge.com/rss/index.xml' },
-    { id: 6, url: 'https://techcrunch.com/feed/' },
-    { id: 7, url: 'https://www.wired.com/feed/rss' },
-    { id: 8, url: 'https://www.hollywoodreporter.com/feed/' },
-    { id: 9, url: 'https://www.eonline.com/rss' },
-    { id: 10, url: 'https://people.com/feed/' },
-    { id: 11, url: 'https://hbr.org/rss/new' },
-    { id: 12, url: 'https://www.forbes.com/business/feed/' },
-    { id: 13, url: 'https://www.economist.com/business/rss.xml' },
-    { id: 14, url: 'https://www.reuters.com/business/finance/rss' },
-    { id: 15, url: 'http://feeds.marketwatch.com/marketwatch/topstories/' },
-    { id: 16, url: 'https://www.investopedia.com/feed/rss' },
-    { id: 17, url: 'https://seekingalpha.com/market_news.xml' },
-    { id: 18, url: 'https://foreignpolicy.com/feed/' },
-    { id: 19, url: 'https://www.cfr.org/rss.xml' },
-    { id: 20, url: 'http://feeds.bbci.co.uk/news/world/rss.xml' },
+    { id: 2, url: 'http://feeds.bbci.co.uk/news/world/rss.xml' },
+    { id: 3, url: 'https://www.aljazeera.com/xml/rss/all.xml' },
+    { id: 4, url: 'https://foreignpolicy.com/feed/' },
+    { id: 5, url: 'https://www.politico.com/rss/politicopicks.xml' },
+    
+    // Business, Finance, Stocks
+    { id: 6, url: 'https://www.wsj.com/xml/rss/3_7014.xml' },
+    { id: 7, url: 'https://www.cnbc.com/id/10000664/device/rss/rss.html' },
+    { id: 8, url: 'https://www.reuters.com/business/finance/rss' },
+    { id: 9, url: 'https://www.forbes.com/business/feed/' },
+    { id: 10, url: 'http://feeds.marketwatch.com/marketwatch/topstories/' },
+
+    // Tech & Gadgets
+    { id: 11, url: 'https://www.theverge.com/rss/index.xml' },
+    { id: 12, url: 'https://techcrunch.com/feed/' },
+    { id: 13, url: 'https://www.wired.com/feed/rss' },
+    { id: 14, url: 'https://arstechnica.com/feed/' },
+
+    // Sports & Gaming
+    { id: 15, url: 'https://www.espn.com/espn/rss/news' },
+    { id: 16, url: 'https://www.cbssports.com/rss/headlines/' },
+    { id: 17, url: 'https://www.gamespot.com/feeds/news/' },
+    { id: 18, url: 'https://www.ign.com/feeds/news' },
+
+    // Culture
+    { id: 19, url: 'https://www.npr.org/rss/rss.php?id=1008' },
+    { id: 20, url: 'https://www.newyorker.com/feed/culture' },
   ]);
   const [newUrl, setNewUrl] = useState('');
   const [isAutoPostEnabled, setIsAutoPostEnabled] = useState(true);

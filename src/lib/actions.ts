@@ -38,26 +38,35 @@ export async function handleGenerateHashtags(
 }
 
 const mockFeedUrls = [
+    // World & Politics
     'http://rss.cnn.com/rss/cnn_world.rss',
-    'https://feeds.foxnews.com/foxnews/world',
-    'https://www.espn.com/espn/rss/news',
-    'https://sports.yahoo.com/rss/',
+    'http://feeds.bbci.co.uk/news/world/rss.xml',
+    'https://www.aljazeera.com/xml/rss/all.xml',
+    'https://foreignpolicy.com/feed/',
+    'https://www.politico.com/rss/politicopicks.xml',
+    
+    // Business, Finance, Stocks
+    'https://www.wsj.com/xml/rss/3_7014.xml',
+    'https://www.cnbc.com/id/10000664/device/rss/rss.html',
+    'https://www.reuters.com/business/finance/rss',
+    'https://www.forbes.com/business/feed/',
+    'http://feeds.marketwatch.com/marketwatch/topstories/',
+
+    // Tech & Gadgets
     'https://www.theverge.com/rss/index.xml',
     'https://techcrunch.com/feed/',
     'https://www.wired.com/feed/rss',
-    'https://www.hollywoodreporter.com/feed/',
-    'https://www.eonline.com/rss',
-    'https://people.com/feed/',
-    'https://hbr.org/rss/new',
-    'https://www.forbes.com/business/feed/',
-    'https://www.economist.com/business/rss.xml',
-    'https://www.reuters.com/business/finance/rss',
-    'http://feeds.marketwatch.com/marketwatch/topstories/',
-    'https://www.investopedia.com/feed/rss',
-    'https://seekingalpha.com/market_news.xml',
-    'https://foreignpolicy.com/feed/',
-    'https://www.cfr.org/rss.xml',
-    'http://feeds.bbci.co.uk/news/world/rss.xml',
+    'https://arstechnica.com/feed/',
+
+    // Sports & Gaming
+    'https://www.espn.com/espn/rss/news',
+    'https://www.cbssports.com/rss/headlines/',
+    'https://www.gamespot.com/feeds/news/',
+    'https://www.ign.com/feeds/news',
+
+    // Culture
+    'https://www.npr.org/rss/rss.php?id=1008',
+    'https://www.newyorker.com/feed/culture',
 ];
 
 async function getOpengraphData(url: string): Promise<{imageUrl: string | null, imageFetchError: Error | null}> {
