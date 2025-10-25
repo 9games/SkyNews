@@ -49,7 +49,7 @@ const mockFeedUrls = [
     'https://people.com/feed/'
 ];
 
-async function getOpengraphCard(agent: BskyAgent, url: string) {
+async function getOpengraphCard(agent: BskyAgent, url: string, title: string, description: string) {
     try {
         const urlObject = new URL(url);
         
@@ -69,8 +69,8 @@ async function getOpengraphCard(agent: BskyAgent, url: string) {
 
         return {
             uri: url,
-            title: `Example Article Title From ${urlObject.hostname}`,
-            description: 'This is a sample description for the article fetched from the provided URL.',
+            title: title,
+            description: description,
             thumb: uploadedThumb.data.blob,
         };
     } catch (e) {
@@ -137,11 +137,11 @@ export async function postLatestArticles(): Promise<{ postedCount?: number; erro
           const richText = new RichText({ text: postResult.postText! });
           await richText.detectFacets(agent);
 
-          const externalCard = await getOpengraphCard(agent, latestArticle.link);
+          const externalCard = await getOpengraphCard(agent, latestArticle.link, latestArticle.title!, latestArticle.contentSnippet || '');
           
           await agent.post({
               text: richText.text,
-              facets: richText.facets,
+              facets: rich-Text.facets,
               embed: externalCard ? { $type: 'app.bsky.embed.external', external: externalCard } : undefined,
           });
 

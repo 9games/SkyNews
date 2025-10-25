@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useEffect, useState } from 'react';
 import { Globe } from 'lucide-react';
+import Parser from 'rss-parser';
 
 interface PostPreviewProps {
   text: string;
@@ -21,16 +22,22 @@ export function PostPreview({ text, url }: PostPreviewProps) {
   });
 
   useEffect(() => {
-    // Simulate fetching OG data. In a real app, you'd fetch this from a server-side endpoint.
+    // In a real app, you'd fetch this from a server-side endpoint.
+    // For now we will just use some placeholder data.
     const timer = setTimeout(() => {
         try {
             const urlObject = new URL(url);
             const imageIndex = Math.floor(Math.random() * PlaceHolderImages.length);
             const placeholder = PlaceHolderImages[imageIndex] || PlaceHolderImages[0];
             
+            // This is a mock fetching of real data.
+            // We can't fetch from a third-party URL on the client, so we use placeholders.
+            const title = text.split('\n')[0] || 'Example Article Title';
+            const description = 'This is a sample description for the article fetched from the provided URL. It gives a brief summary of the content.';
+
             setOgData({
-                title: 'Example Article Title From URL',
-                description: 'This is a sample description for the article fetched from the provided URL. It gives a brief summary of the content.',
+                title: title,
+                description: description,
                 image: placeholder?.imageUrl || 'https://picsum.photos/seed/default/1200/630',
                 imageHint: placeholder?.imageHint || 'news article',
                 hostname: urlObject.hostname
@@ -47,7 +54,7 @@ export function PostPreview({ text, url }: PostPreviewProps) {
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [url]);
+  }, [url, text]);
 
   return (
     <div className="space-y-3">
