@@ -8,7 +8,11 @@ import { Button } from '@/components/ui/button';
 import { Loader2, Send, Zap } from 'lucide-react';
 import { postNewArticles } from '@/lib/actions';
 
-export function AutoPoster() {
+interface AutoPosterProps {
+  onPostsPublished: (count: number) => void;
+}
+
+export function AutoPoster({ onPostsPublished }: AutoPosterProps) {
   const { toast } = useToast();
   const [isPosting, setIsPosting] = useState(false);
 
@@ -23,6 +27,9 @@ export function AutoPoster() {
         title: 'Success!',
         description: `Successfully posted ${result.postedCount} new articles to Bluesky.`,
       });
+      if (result.postedCount) {
+        onPostsPublished(result.postedCount);
+      }
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -38,7 +45,7 @@ export function AutoPoster() {
       <CardHeader>
         <div className="flex items-start justify-between">
             <div>
-                <CardTitle>Auto-Poster</CardTitle>
+                <CardTitle className="text-xl font-semibold">Auto-Poster</CardTitle>
                 <CardDescription>Automatically posts new articles every hour. You can also trigger it manually.</CardDescription>
             </div>
             <Zap className="h-6 w-6 text-muted-foreground" />

@@ -5,11 +5,11 @@ import { BskyAgent, RichText } from '@atproto/api';
 import { composeBlueskyPost, ComposeBlueskyPostInput } from '@/ai/flows/compose-bluesky-post';
 import { generateHashtags, GenerateHashtagsInput } from '@/ai/flows/generate-hashtags';
 import Parser from 'rss-parser';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { parse } from 'node-html-parser';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
-// This is a placeholder for already posted articles.
-// In a real application, you would store this in a database.
+// In a real app, this should be a persistent database (e.g., Firestore, Redis)
+// to track posted articles across server restarts and cron job executions.
 const postedArticleUrls = new Set<string>();
 
 export async function handleComposePost(
@@ -206,9 +206,4 @@ export async function postNewArticles(): Promise<{ postedCount?: number; error?:
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred while posting articles.';
     return { error: errorMessage };
   }
-}
-
-export async function postLatestArticles(): Promise<{ postedCount?: number; error?: string }> {
-    console.log("Manual trigger for posting articles.");
-    return await postNewArticles();
 }
