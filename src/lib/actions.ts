@@ -1,3 +1,4 @@
+
 'use server';
 
 import { BskyAgent, RichText } from '@atproto/api';
@@ -46,7 +47,17 @@ const mockFeedUrls = [
     'https://www.wired.com/feed/rss',
     'https://www.hollywoodreporter.com/feed/',
     'https://www.eonline.com/rss',
-    'https://people.com/feed/'
+    'https://people.com/feed/',
+    'https://hbr.org/rss/new',
+    'https://www.forbes.com/business/feed/',
+    'https://www.economist.com/business/rss.xml',
+    'https://www.reuters.com/business/finance/rss',
+    'http://feeds.marketwatch.com/marketwatch/topstories/',
+    'https://www.investopedia.com/feed/rss',
+    'https://seekingalpha.com/market_news.xml',
+    'https://foreignpolicy.com/feed/',
+    'https://www.cfr.org/rss.xml',
+    'http://feeds.bbci.co.uk/news/world/rss.xml',
 ];
 
 async function getOpengraphCard(agent: BskyAgent, url: string, title: string, description: string) {
@@ -141,7 +152,7 @@ export async function postLatestArticles(): Promise<{ postedCount?: number; erro
           
           await agent.post({
               text: richText.text,
-              facets: rich-Text.facets,
+              facets: richText.facets,
               embed: externalCard ? { $type: 'app.bsky.embed.external', external: externalCard } : undefined,
           });
 

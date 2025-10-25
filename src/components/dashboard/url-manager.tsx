@@ -28,7 +28,17 @@ export function UrlManager() {
     { id: 7, url: 'https://www.wired.com/feed/rss' },
     { id: 8, url: 'https://www.hollywoodreporter.com/feed/' },
     { id: 9, url: 'https://www.eonline.com/rss' },
-    { id: 10, url: 'https://people.com/feed/' }
+    { id: 10, url: 'https://people.com/feed/' },
+    { id: 11, url: 'https://hbr.org/rss/new' },
+    { id: 12, url: 'https://www.forbes.com/business/feed/' },
+    { id: 13, url: 'https://www.economist.com/business/rss.xml' },
+    { id: 14, url: 'https://www.reuters.com/business/finance/rss' },
+    { id: 15, url: 'http://feeds.marketwatch.com/marketwatch/topstories/' },
+    { id: 16, url: 'https://www.investopedia.com/feed/rss' },
+    { id: 17, url: 'https://seekingalpha.com/market_news.xml' },
+    { id: 18, url: 'https://foreignpolicy.com/feed/' },
+    { id: 19, url: 'https://www.cfr.org/rss.xml' },
+    { id: 20, url: 'http://feeds.bbci.co.uk/news/world/rss.xml' },
   ]);
   const [newUrl, setNewUrl] = useState('');
   const [isAutoPostEnabled, setIsAutoPostEnabled] = useState(true);
@@ -85,7 +95,7 @@ export function UrlManager() {
             <PlusCircle className="h-4 w-4" />
           </Button>
         </form>
-        <div className="mt-4 space-y-2">
+        <div className="mt-4 space-y-2 h-64 overflow-y-auto">
           {urls.map((source) => (
             <div key={source.id} className="flex items-center justify-between gap-2 rounded-md border bg-background p-2">
               <p className="truncate text-sm text-muted-foreground">{source.url}</p>
