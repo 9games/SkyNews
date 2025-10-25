@@ -3,6 +3,11 @@
 
 import { composeBlueskyPost, ComposeBlueskyPostInput } from '@/ai/flows/compose-bluesky-post';
 import { generateHashtags, GenerateHashtagsInput } from '@/ai/flows/generate-hashtags';
+import Parser from 'rss-parser';
+
+// This is a placeholder for already posted articles.
+// In a real application, you would store this in a database.
+const postedArticleUrls = new Set<string>();
 
 export async function handleComposePost(
   input: ComposeBlueskyPostInput
@@ -22,38 +27,76 @@ export async function handleGenerateHashtags(
   try {
     const result = await generateHashtags(input);
     return { hashtags: result.hashtags };
-  } catch (e) {
+  } catch (e)
+  {
     const error = e instanceof Error ? e.message : 'An unknown error occurred.';
     return { error: `Failed to generate hashtags: ${error}` };
   }
 }
 
+// In a real app, these URLs would be stored in and fetched from a database.
+const mockFeedUrls = [
+    'https://www.theverge.com/rss/index.xml',
+    'https://techcrunch.com/feed/',
+];
 
-// This is a placeholder function. In a real application, this would
-// fetch RSS feeds, parse them, and post new articles.
-export async function postLatestArticles(): Promise<{ postedCount?: number, error?: string }> {
+export async function postLatestArticles(): Promise<{ postedCount?: number; error?: string }> {
   console.log("Fetching latest articles from all sources...");
-  
-  // Simulate network delay and processing
-  await new Promise(resolve => setTimeout(resolve, 2000));
+  const parser = new Parser();
+  let totalPostedCount = 0;
 
-  // In a real implementation, you would:
-  // 1. Fetch all RSS feed URLs from your database/storage.
-  // 2. For each feed, fetch and parse the XML.
-  // 3. For each article in the feed:
-  //    a. Check if it has already been posted (e.g., by checking its URL against a database of posted articles).
-  //    b. If not posted, use the AI flows to compose the post and generate hashtags.
-  //    c. Post to the Bluesky API.
-  //    d. Record the article as posted.
-  
-  const mockPostedCount = Math.floor(Math.random() * 5) + 1; // Simulate posting 1 to 5 articles.
+  try {
+    for (const feedUrl of mockFeedUrls) {
+      try {
+        const feed = await parser.parseURL(feedUrl);
+        const latestArticle = feed.items[0];
 
-  console.log(`Simulated posting ${mockPostedCount} articles.`);
-  
-  // Simulate a potential error
-  if (Math.random() > 0.9) {
-      return { error: 'Failed to connect to one of the RSS feeds.' };
+        if (latestArticle && latestArticle.link && !postedArticleUrls.has(latestArticle.link)) {
+          console.log(`Found new article: ${latestArticle.title}`);
+
+          const hashtagResult = await generateHashtags({ articleContent: latestArticle.contentSnippet || latestArticle.title! });
+          if (hashtagResult.error) {
+            console.error(`Failed to generate hashtags for ${latestArticle.title}: ${hashtagResult.error}`);
+            continue; // Skip this article
+          }
+
+          const postResult = await composeBlueskyPost({
+            articleTitle: latestArticle.title!,
+            articleTags: hashtagResult.hashtags!,
+            articleUrl: latestArticle.link!,
+          });
+
+          if (postResult.error) {
+             console.error(`Failed to compose post for ${latestArticle.title}: ${postResult.error}`);
+             continue; // Skip this article
+          }
+
+          // --- DUMMY BLUESKY POSTING ---
+          // In a real app, you would use the Bluesky API (AT Protocol) to post.
+          console.log('--- Posting to Bluesky (Simulation) ---');
+          console.log('Post Content:', postResult.postText);
+          console.log('Article URL (for card):', latestArticle.link);
+          console.log('------------------------------------');
+          // --- END SIMULATION ---
+
+          postedArticleUrls.add(latestArticle.link);
+          totalPostedCount++;
+        }
+      } catch (feedError) {
+          console.error(`Error processing feed ${feedUrl}:`, feedError);
+          // Continue to the next feed even if one fails
+      }
+    }
+
+    if (totalPostedCount === 0) {
+        return { postedCount: 0 };
+    }
+
+    return { postedCount: totalPostedCount };
+
+  } catch (error) {
+    console.error("An unexpected error occurred in postLatestArticles:", error);
+    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred while fetching articles.';
+    return { error: errorMessage };
   }
-  
-  return { postedCount: mockPostedCount };
 }
