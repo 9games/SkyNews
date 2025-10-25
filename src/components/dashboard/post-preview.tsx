@@ -5,7 +5,6 @@ import { Card } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useEffect, useState } from 'react';
 import { Globe } from 'lucide-react';
-import Parser from 'rss-parser';
 
 interface PostPreviewProps {
   text: string;
@@ -24,8 +23,8 @@ export function PostPreview({ text, url, title, description }: PostPreviewProps)
   });
 
   useEffect(() => {
-    // In a real app, you'd fetch this from a server-side endpoint.
-    // For now we will just use some placeholder data.
+    // This is just a preview, so we'll use a placeholder image.
+    // The actual post will attempt to fetch the real image.
     const timer = setTimeout(() => {
         try {
             const urlObject = new URL(url);

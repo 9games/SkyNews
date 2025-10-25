@@ -6,6 +6,7 @@ import { composeBlueskyPost, ComposeBlueskyPostInput } from '@/ai/flows/compose-
 import { generateHashtags, GenerateHashtagsInput } from '@/ai/flows/generate-hashtags';
 import Parser from 'rss-parser';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { parse } from 'node-html-parser';
 
 // This is a placeholder for already posted articles.
 // In a real application, you would store this in a database.
@@ -60,17 +61,48 @@ const mockFeedUrls = [
     'http://feeds.bbci.co.uk/news/world/rss.xml',
 ];
 
+async function getOpengraphData(url: string): Promise<{imageUrl: string | null, imageFetchError: Error | null}> {
+    try {
+        const response = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }});
+        if (!response.ok) {
+          return { imageUrl: null, imageFetchError: new Error(`Failed to fetch article: ${response.statusText}`) };
+        }
+        const html = await response.text();
+        const root = parse(html);
+        const ogImage = root.querySelector('meta[property="og:image"]');
+        const imageUrl = ogImage?.getAttribute('content') || null;
+
+        if (!imageUrl) {
+            return { imageUrl: null, imageFetchError: new Error('og:image meta tag not found.') };
+        }
+        return { imageUrl, imageFetchError: null };
+
+    } catch (e: any) {
+        return { imageUrl: null, imageFetchError: e };
+    }
+}
+
 async function getOpengraphCard(agent: BskyAgent, url: string, title: string, description: string) {
     try {
-        const urlObject = new URL(url);
-        
-        // In a real app, we'd fetch the URL, extract the real OG image,
-        // and upload it. For now, we select a random placeholder.
-        const imageIndex = Math.floor(Math.random() * PlaceHolderImages.length);
-        const placeholder = PlaceHolderImages[imageIndex] || PlaceHolderImages[0];
+        const { imageUrl, imageFetchError } = await getOpengraphData(url);
+
+        let imageToUploadUrl : string;
+
+        if (imageUrl && !imageFetchError) {
+          imageToUploadUrl = imageUrl;
+          console.log(`Found real og:image: ${imageUrl}`);
+        } else {
+          console.warn(`Could not fetch real image for ${url}: ${imageFetchError?.message}. Falling back to placeholder.`);
+          const imageIndex = Math.floor(Math.random() * PlaceHolderImages.length);
+          const placeholder = PlaceHolderImages[imageIndex] || PlaceHolderImages[0];
+          imageToUploadUrl = placeholder.imageUrl;
+        }
 
         // Fetch the image data
-        const imageResponse = await fetch(placeholder.imageUrl);
+        const imageResponse = await fetch(imageToUploadUrl);
+        if (!imageResponse.ok || !imageResponse.body) {
+            throw new Error(`Failed to download image from ${imageToUploadUrl}`);
+        }
         const imageBuffer = await imageResponse.arrayBuffer();
         
         // Upload the image to Bluesky to get a blob reference
@@ -85,7 +117,7 @@ async function getOpengraphCard(agent: BskyAgent, url: string, title: string, de
             thumb: uploadedThumb.data.blob,
         };
     } catch (e) {
-        console.error('Error creating opengraph card', e);
+        console.error(`Error creating opengraph card for ${url}:`, e);
         return undefined;
     }
 }
